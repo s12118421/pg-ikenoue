@@ -1,0 +1,227 @@
+<title>4象限ボード</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE everyday tool for filming, calm and exact
+   IDEA a studio whiteboard that reveals one quadrant per click while you talk
+   PICTURE the live 16:9 quadrant board itself, exactly what goes on camera
+   COLOUR fixed night-studio palette: ink-black ground, white, neon green ①, red ②, yellow ③, grey ④
+   TYPE system Japanese sans (Hiragino / Noto Sans JP) so exported PNGs match the screen
+   LAYOUT board full width at top with the step bar under it; editor in two columns below, one column on phones */
+:root{color-scheme:dark;--bg:#0e0f11;--panel:#17191c;--line:#2c2f34;--ink:#f2f3f5;--mute:#a3a8b0;--g:#39ff88;--r:#ff4d4d;--y:#ffd23f;--k:#9aa0a6}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 16px;font-size:15px}
+.stage{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bg-black{background:#0b0b0c}.bg-green{background:#00b140}.bg-white{background:#f4f4f2}
+.bg-clear{background:conic-gradient(#2a2d31 25%,#1c1e21 0 50%,#2a2d31 0 75%,#1c1e21 0) 0 0/28px 28px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#555b63}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+button.main{background:var(--g);color:#06140c;border-color:var(--g);font-weight:700}
+.steps{display:flex;gap:5px;margin-left:auto;align-items:center;color:var(--mute);font-size:14px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#3a3e44}.dot.on{background:var(--g)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0f1113;border:1px solid #3a3e44;border-radius:7px;padding:9px 10px;font-size:16px}
+textarea{resize:vertical;min-height:60px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.q{border-left:4px solid;padding-left:10px;margin-top:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:8px 12px;min-height:40px}.seg button[aria-pressed=true]{border-color:var(--g);color:var(--g)}
+.keys{color:var(--mute);font-size:14px;margin:8px 0 0}
+kbd{background:#24272b;border:1px solid #3a3e44;border-radius:4px;padding:0 5px;font-size:13px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:12px}
+.shots figure{margin:0}.shots img{width:100%;border-radius:6px;border:1px solid var(--line);background:conic-gradient(#2a2d31 25%,#1c1e21 0 50%,#2a2d31 0 75%,#1c1e21 0) 0 0/16px 16px}
+.shots figcaption{font-size:13px;color:var(--mute)}.shots a{color:var(--g)}
+body.present .band>.wrap>*:not(.stage){display:none}
+body.present .band{padding:0}
+body.present .stage{position:fixed;inset:0;border:0;border-radius:0;aspect-ratio:auto;z-index:9}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.steps{margin-left:0;width:100%}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>4象限ボード</h1>
+  <p class="lead">話しながら1象限ずつ出していく撮影用の図解。テーマを選ぶか、下で自由に書き換えられます。</p>
+  <div class="stage bg-black" id="stage"><svg id="svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div class="bar">
+    <button id="prev" aria-label="前のステップ">← 戻る</button>
+    <button id="next" class="main">次へ →</button>
+    <button id="all">全部表示</button>
+    <button id="first">最初から</button>
+    <button id="present">発表モード（全画面）</button>
+    <div class="steps" id="steps"></div>
+  </div>
+  <p class="keys"><kbd>→</kbd> <kbd>Space</kbd> <kbd>PageDown</kbd> 次へ　<kbd>←</kbd> <kbd>PageUp</kbd> 戻る　<kbd>F</kbd> 発表モード　<kbd>Esc</kbd> 戻る。プレゼン用クリッカーでも操作できます。</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>テーマと軸</h2>
+      <label for="preset">テーマを選ぶ</label>
+      <select id="preset"></select>
+      <label for="f-title">タイトル</label><input id="f-title" data-k="title">
+      <div class="row2">
+        <div><label for="f-top">縦軸・上</label><input id="f-top" data-k="top"></div>
+        <div><label for="f-bottom">縦軸・下</label><input id="f-bottom" data-k="bottom"></div>
+        <div><label for="f-left">横軸・左</label><input id="f-left" data-k="left"></div>
+        <div><label for="f-right">横軸・右</label><input id="f-right" data-k="right"></div>
+      </div>
+      <div class="row2">
+        <div><label for="f-hi">最後に強調する象限</label>
+          <select id="f-hi" data-k="hi"><option value="0">なし</option><option value="1">①</option><option value="2">②</option><option value="3">③</option><option value="4">④</option></select></div>
+        <div><label for="f-order">出す順番（例 4,3,1,2）</label><input id="f-order" data-k="order"></div>
+      </div>
+      <label>背景</label>
+      <div class="seg" id="bgs"><button data-bg="black">黒</button><button data-bg="clear">透過</button><button data-bg="green">グリーンバック</button><button data-bg="white">白</button></div>
+      <label>配置（話し手の位置を空ける）</label>
+      <div class="seg" id="lays"><button data-lay="center">全面</button><button data-lay="right">右に寄せる</button><button data-lay="left">左に寄せる</button></div>
+    </div>
+    <div class="card" id="qcard">
+      <h2>4つの象限</h2>
+      <p class="keys" style="margin:0">① 右上　② 左上　③ 右下　④ 左下。説明は改行で区切れます。</p>
+      <div id="qs"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>透過PNGに書き出す（動画編集で重ねる用）</h2>
+    <p class="keys" style="margin:0">背景を「透過」にしてから押してください。ステップごとの画像が下に並びます。画像を右クリック（スマホは長押し）で保存できます。</p>
+    <div class="bar"><button id="shot1">今の画面を書き出す</button><button id="shotAll" class="main">全ステップを書き出す</button></div>
+    <div class="shots" id="shots"></div>
+  </div>
+</div></div>
+
+<script>
+{
+const COL={1:'#39ff88',2:'#ff4d4d',3:'#ffd23f',4:'#9aa0a6'};
+const NUM={1:'①',2:'②',3:'③',4:'④'};
+const PRESETS=[
+ {name:'人生のPLとBS',title:'人生のPLとBS',top:'PLが黒字',bottom:'PLが赤字',left:'BSが減っている',right:'BSが増えている',hi:2,order:'4,3,1,2',
+  q:{1:['複利型','稼ぎながら\n資本も増えていく'],2:['黒字倒産予備軍','稼いでいるが\n身体と信用を削っている'],3:['先行投資型','今は稼げないが\n資本を積んでいる'],4:['消耗型','稼げず\n資本も減っている']}},
+ {name:'なぜ今HYROXが流行るのか（生産性×身体性）',title:'なぜ今、HYROXが流行るのか',top:'生産性あり',bottom:'生産性なし',left:'身体性なし',right:'身体性あり',hi:3,order:'1,2,4,3',
+  q:{1:['体で稼ぐ','農業・職人・工場'],2:['頭で稼ぐ','知識労働・IT・金融'],3:['体で味わう','HYROX・マラソン\nサウナ・登山'],4:['頭で消費する','SNS・動画・ゲーム']}},
+ {name:'新しい資本論（レバレッジ×見える）',title:'新しい資本論',top:'レバレッジが効く',bottom:'レバレッジが効かない',left:'見えない',right:'見える',hi:4,order:'1,2,3,4',
+  q:{1:['金融資本・社会資本','お金・資産\n人脈・フォロワー'],2:['信用資本','評判・任される\n紹介される'],3:['身体資本','体力・健康・回復力\n誰にも代わってもらえない'],4:['関係資本・自己信頼','家族・親友\n人に見られなくてもやること']}},
+ {name:'人生資本（成果×体力）',title:'あなたは今、どこにいる？',top:'成果が高い',bottom:'成果が低い',left:'体力が低い',right:'体力が高い',hi:2,order:'4,3,2,1',
+  q:{1:['複利型','体力が仕事を\n仕事が体力投資を生む'],2:['前借り型','睡眠と健康を担保に\n今の成果を借りている'],3:['燃料余り型','体力はあるが\n仕事に活かせていない'],4:['消耗型','疲れて動けず\n動けず疲れる']}},
+ {name:'時間の使い方（重要×緊急）',title:'運動が後回しになる理由',top:'重要',bottom:'重要でない',left:'緊急でない',right:'緊急',hi:2,order:'4,3,1,2',
+  q:{1:['火消し','締切・トラブル'],2:['人生資本の時間','運動・睡眠・学び・家族'],3:['雑務','急ぎの連絡・依頼'],4:['ムダ','ダラダラ見る時間']}},
+ {name:'空白テンプレート',title:'タイトル',top:'縦軸・高',bottom:'縦軸・低',left:'横軸・低',right:'横軸・高',hi:0,order:'1,2,3,4',
+  q:{1:['①の名前','説明'],2:['②の名前','説明'],3:['③の名前','説明'],4:['④の名前','説明']}}
+];
+const KEY='quadrant-board-v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.q)S={...clone(PRESETS[0]),preset:0,bg:'black',lay:'center',step:99};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const order=()=>{const o=String(S.order).split(/[^1-4]+/).map(Number).filter(n=>n>=1&&n<=4);const u=[...new Set(o)];[1,2,3,4].forEach(n=>{if(!u.includes(n))u.push(n)});return u};
+const maxStep=()=>4+(+S.hi?1:0);
+const wrap=(t,n)=>String(t).split('\n').flatMap(l=>{const out=[];let s=[...l];while(s.length>n){out.push(s.slice(0,n).join(''));s=s.slice(n)}out.push(s.join(''));return out});
+const jw=(t,f)=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)<256?.58:1)*f,0);
+
+function pill(x,y,text,anchor,maxChars){
+  const f=32,lines=wrap(text,maxChars),w=Math.max(...lines.map(l=>jw(l,f)))+36,h=lines.length*f*1.25+22;
+  const x0=anchor==='end'?x-w:anchor==='middle'?x-w/2:x;
+  return `<rect x="${x0}" y="${y-h/2}" width="${w}" height="${h}" rx="${h>70?18:h/2}" fill="rgba(10,10,12,.82)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`+
+   lines.map((l,i)=>`<text x="${x0+w/2}" y="${y-h/2+11+f*1.25*(i+.5)}" font-size="${f}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${esc(l)}</text>`).join('');
+}
+
+function board(step){
+  const X0=370,X1=1550,Y0=176,Y1=960,G=26,cx=(X0+X1)/2,cy=(Y0+Y1)/2,pw=(X1-X0-G)/2,ph=(Y1-Y0-G)/2;
+  const ord=order(),shown=new Set(ord.slice(0,Math.min(step,4))),hiOn=+S.hi&&step>=5;
+  const pos={1:[cx+G/2,Y0],2:[X0,Y0],3:[cx+G/2,cy+G/2],4:[X0,cy+G/2]};
+  let s=`<text x="960" y="78" font-size="54" font-weight="800" fill="#fff" text-anchor="middle" dominant-baseline="central" style="paint-order:stroke" stroke="rgba(0,0,0,.55)" stroke-width="8">${esc(S.title)}</text>`;
+  [1,2,3,4].forEach(n=>{
+    const [x,y]=pos[n],c=COL[n],on=shown.has(n),dim=hiOn&&n!=+S.hi;
+    if(!on){s+=`<rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="22" fill="rgba(10,10,12,.35)" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-dasharray="14 12"/><text x="${x+pw/2}" y="${y+ph/2}" font-size="72" fill="rgba(255,255,255,.35)" text-anchor="middle" dominant-baseline="central">${NUM[n]}</text>`;return}
+    const [nm,sub]=S.q[n],nf=Math.min(64,(pw-80)/Math.max(1,[...nm].length)*1.0),sl=wrap(sub,17).slice(0,4);
+    const top=y+ph/2-((nf*1.2)+18+sl.length*44)/2;
+    s+=`<g opacity="${dim?.32:1}"><rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="22" fill="rgba(12,12,14,.86)" stroke="${c}" stroke-width="${n==+S.hi&&hiOn?8:4}"/>`+
+      `<text x="${x+30}" y="${y+46}" font-size="40" font-weight="800" fill="${c}" dominant-baseline="central">${NUM[n]}</text>`+
+      `<text x="${x+pw/2}" y="${top+nf*.6}" font-size="${nf}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="central">${esc(nm)}</text>`+
+      sl.map((l,i)=>`<text x="${x+pw/2}" y="${top+nf*1.2+40+i*44}" font-size="32" fill="#f2f3f5" text-anchor="middle" dominant-baseline="central">${esc(l)}</text>`).join('')+`</g>`;
+  });
+  s+=`<g stroke="#fff" stroke-width="5" fill="#fff"><line x1="${cx}" y1="${Y1+14}" x2="${cx}" y2="${Y0-6}"/><path d="M${cx-14} ${Y0+6} L${cx} ${Y0-16} L${cx+14} ${Y0+6}Z" stroke="none"/><line x1="${X0-14}" y1="${cy}" x2="${X1+6}" y2="${cy}"/><path d="M${X1-6} ${cy-14} L${X1+16} ${cy} L${X1-6} ${cy+14}Z" stroke="none"/></g>`;
+  s+=pill(cx,Y0-34,S.top,'middle',16)+pill(cx,Y1+40,S.bottom,'middle',16)+pill(X0-22,cy,S.left,'end',8)+pill(X1+22,cy,S.right,'start',8);
+  if(hiOn){const [x,y]=pos[+S.hi];s+=`<rect x="${x-14}" y="${y-14}" width="${pw+28}" height="${ph+28}" rx="32" fill="none" stroke="#ff3b3b" stroke-width="9"/><text x="${x+pw-24}" y="${y+44}" font-size="30" font-weight="800" fill="#ff3b3b" text-anchor="end" dominant-baseline="central">ここ</text>`}
+  const k=.68,t=S.lay==='right'?`translate(${1920-1920*k-20} ${(1080-1080*k)/2}) scale(${k})`:S.lay==='left'?`translate(20 ${(1080-1080*k)/2}) scale(${k})`:'';
+  return t?`<g transform="${t}">${s}</g>`:s;
+}
+const BGC={black:'#0b0b0c',green:'#00b140',white:'#f4f4f2',clear:''};
+function svgString(step){
+  const bg=BGC[S.bg]?`<rect width="1920" height="1080" fill="${BGC[S.bg]}"/>`:'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Hiragino Sans,Hiragino Kaku Gothic ProN,Noto Sans JP,Yu Gothic,sans-serif">${bg}${board(step)}</svg>`;
+}
+const $=id=>document.getElementById(id),svg=$('svg'),stage=$('stage');
+function render(){
+  S.step=Math.max(0,Math.min(S.step,maxStep()));
+  svg.innerHTML=board(S.step);
+  svg.setAttribute('font-family','Hiragino Sans,Hiragino Kaku Gothic ProN,Noto Sans JP,Yu Gothic,sans-serif');
+  stage.className='stage bg-'+S.bg;
+  const m=maxStep();
+  $('steps').innerHTML=Array.from({length:m+1},(_,i)=>`<span class="dot${i<=S.step?' on':''}"></span>`).join('')+`<span style="margin-left:6px">${S.step===0?'軸だけ':S.step<=4?S.step+'つ目まで':'強調'}</span>`;
+  document.querySelectorAll('#bgs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bg===S.bg));
+  document.querySelectorAll('#lays button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lay===S.lay));
+  save();
+}
+function fillForm(){
+  document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]});
+  $('preset').value=S.preset??'';
+  $('qs').innerHTML=[1,2,3,4].map(n=>`<div class="q" style="border-color:${COL[n]}"><label for="q${n}n">${NUM[n]} 名前</label><input id="q${n}n" data-q="${n}" data-i="0"><label for="q${n}s">${NUM[n]} 説明</label><textarea id="q${n}s" data-q="${n}" data-i="1" rows="2"></textarea></div>`).join('');
+  document.querySelectorAll('[data-q]').forEach(el=>{el.value=S.q[el.dataset.q][+el.dataset.i]});
+}
+$('preset').innerHTML=PRESETS.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')+'<option value="">（編集中）</option>';
+$('preset').onchange=e=>{if(e.target.value==='')return;const i=+e.target.value;S={...S,...clone(PRESETS[i]),preset:i,step:0};fillForm();render()};
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.k){S[el.dataset.k]=el.dataset.k==='hi'?+el.value:el.value}
+  else if(el.dataset.q){S.q[el.dataset.q][+el.dataset.i]=el.value}else return;
+  S.preset='';$('preset').value='';render();
+});
+$('f-hi').onchange=e=>{S.hi=+e.target.value;render()};
+$('bgs').onclick=e=>{const b=e.target.closest('button');if(b){S.bg=b.dataset.bg;render()}};
+$('lays').onclick=e=>{const b=e.target.closest('button');if(b){S.lay=b.dataset.lay;render()}};
+const go=d=>{S.step=Math.max(0,Math.min(maxStep(),S.step+d));render()};
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('all').onclick=()=>{S.step=maxStep();render()};$('first').onclick=()=>{S.step=0;render()};
+function present(on){
+  document.body.classList.toggle('present',on);
+  try{if(on&&!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+}
+$('present').onclick=()=>present(true);
+stage.onclick=()=>{if(document.body.classList.contains('present'))go(1)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('present')});
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(-1)}
+  else if(e.key==='f'||e.key==='F')present(!document.body.classList.contains('present'));
+  else if(e.key==='Escape')present(false);
+});
+function png(step){
+  return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1920;c.height=1080;c.getContext('2d').drawImage(img,0,0);try{res(c.toDataURL('image/png'))}catch(e){rej(e)}};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgString(step))});
+}
+async function shots(list){
+  const box=$('shots');box.innerHTML='<p class="keys">書き出し中…</p>';
+  try{
+    const name=(S.title||'quadrant').replace(/[\\/:*?"<>|\s]+/g,'_');
+    const out=[];for(const st of list){const u=await png(st);out.push(`<figure><img src="${u}" alt="ステップ${st}"><figcaption>ステップ${st}　<a href="${u}" download="${esc(name)}_step${st}.png">保存</a></figcaption></figure>`)}
+    box.innerHTML=out.join('');
+  }catch(e){box.innerHTML='<p class="keys">書き出しに失敗しました。もう一度試してください。</p>'}
+}
+$('shot1').onclick=()=>shots([S.step]);
+$('shotAll').onclick=()=>shots(Array.from({length:maxStep()+1},(_,i)=>i));
+const P=new URLSearchParams(location.search);
+if(P.get('bg')&&P.get('bg') in BGC)S.bg=P.get('bg');
+fillForm();render();
+if(P.get('present'))document.body.classList.add('present');
+}
+</script>
