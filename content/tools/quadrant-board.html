@@ -144,7 +144,7 @@ function board(step){
     if(!on){s+=`<rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="22" fill="rgba(10,10,12,.35)" stroke="rgba(255,255,255,.3)" stroke-width="3" stroke-dasharray="14 12"/><text x="${x+pw/2}" y="${y+ph/2}" font-size="72" fill="rgba(255,255,255,.35)" text-anchor="middle" dominant-baseline="central">${NUM[n]}</text>`;return}
     const [nm,sub]=S.q[n],nf=Math.min(64,(pw-80)/Math.max(1,[...nm].length)*1.0),sl=wrap(sub,17).slice(0,4);
     const top=y+ph/2-((nf*1.2)+18+sl.length*44)/2;
-    s+=`<g opacity="${dim?.32:1}"><rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="22" fill="rgba(12,12,14,.86)" stroke="${c}" stroke-width="${n==+S.hi&&hiOn?8:4}"/>`+
+    s+=`<rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="22" fill="rgba(12,12,14,.86)" stroke="${c}" stroke-opacity="${dim?.35:1}" stroke-width="${n==+S.hi&&hiOn?8:4}"/><g opacity="${dim?.3:1}">`+
       `<text x="${x+30}" y="${y+46}" font-size="40" font-weight="800" fill="${c}" dominant-baseline="central">${NUM[n]}</text>`+
       `<text x="${x+pw/2}" y="${top+nf*.6}" font-size="${nf}" font-weight="800" fill="${c}" text-anchor="middle" dominant-baseline="central">${esc(nm)}</text>`+
       sl.map((l,i)=>`<text x="${x+pw/2}" y="${top+nf*1.2+40+i*44}" font-size="32" fill="#f2f3f5" text-anchor="middle" dominant-baseline="central">${esc(l)}</text>`).join('')+`</g>`;
@@ -222,6 +222,7 @@ $('shotAll').onclick=()=>shots(Array.from({length:maxStep()+1},(_,i)=>i));
 const P=new URLSearchParams(location.search);
 if(P.get('bg')&&P.get('bg') in BGC)S.bg=P.get('bg');
 fillForm();render();
+window.quadrantBoard={set(c){S={...S,...c,q:{...S.q,...(c.q||{})}};fillForm();render()},png,maxStep};
 if(P.get('present'))document.body.classList.add('present');
 }
 </script>
