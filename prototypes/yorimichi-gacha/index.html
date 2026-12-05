@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>よりみちガチャ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday app, playful but usable: a toy you trust with your free afternoon
+   IDEA a capsule-toy machine on a shop front: turn the handle, a capsule drops, inside is a plan
+   PICTURE the machine itself, drawn large with a dome of capsules, handle that turns, a capsule in the chute
+   COLOUR sunflower yellow ground, machine red, ink near-black, capsule blue/green/pink; night = indigo ground, same machine
+   TYPE Dela Gothic One for names and big numbers + Zen Kaku Gothic New for text
+   LAYOUT laptop: machine left on a red-edged panel, conditions right, result card full width below; phone: title, machine, conditions, result */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1c1b33);--ink:light-dark(#1d1a14,#f3efe4);--card:light-dark(#fffdf6,#28274a);--line:light-dark(#1d1a14,#4a4970);--soft:light-dark(#fff3c2,#232242);--mute:light-dark(#5c5443,#b7b2c9);--red:#e5382c;--redd:#b8261d;--blue:#2f5fd0;--green:#1f9d6a;--pink:#ef6fa5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2,h3,.dg{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.15;letter-spacing:.01em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:18px 0 10px}
+.logo{display:flex;align-items:center;gap:10px;font-size:26px}
+.logo svg{width:38px;height:38px;flex:none}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+nav a{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);min-height:44px;display:inline-flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,label.chip:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.lead{margin:2px 0 18px;color:var(--mute);max-width:62ch}
+section[data-v]{display:none;padding-bottom:56px}
+section[data-v].on{display:block}
+.gacha{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:stretch}
+.mach{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:8px 8px 0 var(--red)}
+.mach svg{width:100%;max-width:330px;height:auto;display:block}
+.mach .bal{margin-top:8px;font-weight:700;font-size:15px;text-align:center}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:20px}
+.panel h2{font-size:22px;margin-bottom:12px}
+.row{margin-bottom:14px}
+.row>.lab{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+label.chip{position:relative;cursor:pointer}
+label.chip input{position:absolute;opacity:0;inset:0;margin:0}
+label.chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--soft);font-weight:500;font-size:15px;white-space:nowrap}
+label.chip input:checked+span{background:var(--ink);color:var(--card)}
+select,input[type=text],input[type=number]{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+.pay{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px;font-size:14px;color:var(--mute)}
+.btn{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;border:3px solid var(--line);padding:10px 20px;min-height:46px;background:var(--card);color:var(--ink)}
+.btn.big{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;background:var(--red);color:#fff;border-color:var(--redd);width:100%;padding:14px;box-shadow:0 6px 0 var(--redd)}
+.btn.big:active{transform:translateY(4px);box-shadow:0 2px 0 var(--redd)}
+.btn.dark{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+#res{margin-top:22px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;overflow:hidden}
+.card .top{padding:18px 22px;color:#fff;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start}
+.card .top h3{font-size:clamp(22px,3.2vw,32px);flex:1 1 300px;text-wrap:balance}
+.rar{font-family:"Dela Gothic One",sans-serif;background:#fff;color:#1d1a14;border-radius:10px;padding:4px 10px;font-size:15px;flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 22px;border-bottom:2px dashed var(--line);font-size:14px;font-weight:500}
+.meta b{white-space:nowrap}
+.body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0}
+.steps{list-style:none;margin:0;padding:16px 22px}
+.steps li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent)}
+.steps li:last-child{border:0}
+.steps time{font-family:"Dela Gothic One",sans-serif;font-size:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.steps .w{font-weight:700}
+.steps .n{grid-column:2;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:6px;padding:0 6px;margin-left:6px;color:var(--green);white-space:nowrap}
+.side{padding:16px 22px;background:var(--soft);border-left:2px dashed var(--line);display:flex;flex-direction:column;gap:14px}
+.mis{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+.mis .dg{font-size:15px;display:block;margin-bottom:2px}
+.who{display:flex;gap:10px;align-items:center}
+.ava{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}
+.flow{font-size:14px}
+.flow div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dotted color-mix(in srgb,var(--line) 40%,transparent)}
+.flow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px;border-top:2px dashed var(--line)}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.srow{display:grid;grid-template-columns:90px minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.srow label{display:flex;gap:4px;align-items:center;font-size:13px;white-space:nowrap}
+.x{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.sticky{position:sticky;top:12px}
+.boxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.mini{background:var(--card);border:3px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.mini .hd{padding:12px 16px;color:#fff}
+.mini .hd b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:18px;display:block;line-height:1.25}
+.mini .bd{padding:10px 16px;font-size:14px;flex:1}
+.mini .ft{display:flex;gap:6px;padding:0 16px 14px;flex-wrap:wrap}
+.mini .ft .btn{padding:6px 14px;min-height:40px;font-size:14px}
+.done{background:var(--green)!important;color:#fff!important;border-color:var(--green)!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 16px}
+.stat .dg{font-size:clamp(24px,4vw,34px);display:block}
+.stat span{font-size:13px;color:var(--mute)}
+.money{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.bar{display:flex;height:46px;border-radius:12px;overflow:hidden;border:3px solid var(--line);margin:8px 0}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.calc output{font-family:"Dela Gothic One",sans-serif;font-size:clamp(34px,6vw,56px);display:block;line-height:1.1;color:var(--red)}
+.qs{margin:0;padding-left:1.2em}
+.qs li{margin-bottom:6px}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 20px}
+.loop div{background:var(--soft);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px}
+.loop b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:17px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-1deg)}40%{transform:translateX(5px) rotate(1deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes drop{0%{transform:translateY(-30px) scale(.6);opacity:0}70%{transform:translateY(4px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}
+.shaking{animation:shake .5s ease 2}
+.turning{animation:turn .8s ease-in-out}
+#hdl{transform-box:fill-box;transform-origin:center}
+#outc{transform-box:fill-box;transform-origin:center}
+.dropping{animation:drop .5s ease-out both}
+@media(prefers-reduced-motion:reduce){.shaking,.turning,.dropping{animation:none}}
+@media(max-width:860px){.gacha,.two,.money{grid-template-columns:minmax(0,1fr)}.sticky{position:static}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.body{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:2px dashed var(--line)}.logo{font-size:22px}nav{margin-left:0}nav a{padding:8px 12px;font-size:14px}.srow{grid-template-columns:72px minmax(0,1fr) 44px}.srow label{grid-column:2;grid-row:2}.srow .x{grid-column:3;grid-row:1}.mach svg{max-width:240px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo dg"><svg viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-30 20 20)"><rect x="7" y="9" width="26" height="22" rx="11" fill="#fff" stroke="#1d1a14" stroke-width="3"/><path d="M7 20v-0a11 11 0 0 1 11-11h4a11 11 0 0 1 11 11z" fill="#e5382c" stroke="#1d1a14" stroke-width="3"/></g></svg>よりみちガチャ</div>
+  <nav aria-label="メニュー">
+    <a href="#gacha">ガチャ</a><a href="#make">つくる</a><a href="#box">コレクション</a><a href="#model">しくみ</a>
+  </nav>
+</header>
+
+<section data-v="gacha">
+  <p class="lead">エリアと時間と人数だけ決めて、ハンドルを回す。調べる・決めるはガチャにおまかせ。中身はみんなが作った体験プランです。</p>
+  <div class="gacha">
+    <div class="mach">
+      <svg id="machine" viewBox="0 0 300 430" role="img" aria-label="カプセルトイの機械"></svg>
+      <div class="bal" id="bal"></div>
+    </div>
+    <form class="panel" id="cond">
+      <h2>今日の条件</h2>
+      <div class="row"><label class="lab" for="area">エリア</label><select id="area"></select></div>
+      <div class="row"><span class="lab">時間帯</span><div class="chips" id="slot"></div></div>
+      <div class="row"><span class="lab">使える時間</span><div class="chips" id="dur"></div></div>
+      <div class="row"><span class="lab">人数</span><div class="chips" id="ppl"></div></div>
+      <div class="row"><span class="lab">気分（いくつでも・なくてもOK）</span><div class="chips" id="mood"></div></div>
+      <div class="pay"><span>支払い</span><div class="chips" id="paym"></div></div>
+      <button class="btn big" id="pull" type="submit">ハンドルを回す</button>
+      <p class="note" id="pnote"></p>
+    </form>
+  </div>
+  <div id="res"></div>
+</section>
+
+<section data-v="make">
+  <p class="lead">あなたの「この街ならこう過ごす」をカプセルに。引かれるたび、実際に行ってもらえるたびに、作者に還元されます。</p>
+  <div class="two">
+    <form class="panel" id="mk">
+      <h2>カプセルをつくる</h2>
+      <div class="row"><label class="lab" for="mt">タイトル</label><input type="text" id="mt" maxlength="40" value="雨の日だけの、軒下さんぽ"></div>
+      <div class="row"><label class="lab" for="ma">エリア</label><select id="ma"></select></div>
+      <div class="row"><span class="lab">向いている時間帯</span><div class="chips" id="ms"></div></div>
+      <div class="row"><label class="lab" for="md">所要時間</label><select id="md"></select></div>
+      <div class="row"><span class="lab">人数</span><div class="chips" id="mp"></div></div>
+      <div class="row"><span class="lab">気分タグ</span><div class="chips" id="mm"></div></div>
+      <div class="row"><label class="lab" for="mb">予算のめやす（1人）</label><input type="text" id="mb" value="¥1,500くらい"></div>
+      <div class="row"><span class="lab">工程（開始からの分・やること・提携店か）</span><div id="mst"></div><button class="btn" type="button" id="addst">工程を追加</button></div>
+      <div class="row"><label class="lab" for="mi">ミッション（ひとこと縛り）</label><input type="text" id="mi" value="傘を閉じずに入れる場所だけで過ごす"></div>
+      <button class="btn big" type="submit">ガチャに入れる</button>
+      <p class="note" id="mknote">入れたカプセルはこのブラウザの中だけに保存されます（試作）。</p>
+    </form>
+    <div class="sticky"><h2 style="font-size:20px;margin-bottom:10px">プレビュー</h2><div id="prev"></div></div>
+  </div>
+</section>
+
+<section data-v="box">
+  <p class="lead">引いたカプセル。行ったら「行った」を押すと、作者と立ち寄り先にお金が流れる想定です。</p>
+  <div class="stats" id="bstats"></div>
+  <div class="boxl" id="boxl"></div>
+</section>
+
+<section data-v="model">
+  <p class="lead">体験を「選ぶ」のは外注したい人と、旅程を組むのが好きな人をつなぐ。お金の流れは叩き台の仮の数字です。</p>
+  <div class="loop">
+    <div><b>1 引く</b>1回¥200 か サブスク</div>
+    <div><b>2 行く</b>工程どおりに街へ</div>
+    <div><b>3 チェックイン</b>提携店で使う・レビュー</div>
+    <div><b>4 還元</b>作者と店とアプリで分ける</div>
+  </div>
+  <div class="money">
+    <div class="panel">
+      <h2>ガチャ1回のお金のゆくえ</h2>
+      <div class="chips" id="mmode"></div>
+      <div class="bar" id="bar1"></div>
+      <div class="legend" id="lg1"></div>
+      <h2 style="margin-top:20px">立ち寄り先の売上から</h2>
+      <p class="note" style="margin-top:0">提携店で使った金額の一部を送客手数料としていただき、作者と分けます。</p>
+      <div class="bar" id="bar2"></div>
+      <div class="legend" id="lg2"></div>
+      <div class="row" style="margin-top:14px"><label class="lab" for="cut">作者の取り分（ガチャ売上の％）<span id="cutv"></span></label><input type="range" id="cut" min="10" max="60" step="5" value="30"></div>
+      <div class="row"><label class="lab" for="fee">店からの送客手数料（売上の％）<span id="feev"></span></label><input type="range" id="fee" min="2" max="15" step="1" value="5"></div>
+    </div>
+    <div class="panel calc">
+      <h2>作者のひと月の収入（試算）</h2>
+      <div class="row"><label class="lab" for="cp">自分のカプセルが引かれる回数 / 月：<span id="cpv"></span></label><input type="range" id="cp" min="10" max="5000" step="10" value="600"></div>
+      <div class="row"><label class="lab" for="cg">実際に行く人の割合：<span id="cgv"></span></label><input type="range" id="cg" min="5" max="80" step="5" value="35"></div>
+      <div class="row"><label class="lab" for="cs">提携店での1人あたり支出：<span id="csv"></span></label><input type="range" id="cs" min="500" max="8000" step="100" value="2400"></div>
+      <output id="cout">¥0</output>
+      <div class="flow" id="cflow"></div>
+      <h2 style="margin-top:20px;font-size:19px">この叩き台で決めきれていないこと</h2>
+      <ol class="qs">
+        <li>1回課金とサブスク、どちらを主にするか（両方なら1回あたりの単価差）</li>
+        <li>カプセルの質をどう保つか（行った人のレビュー、運営の審査、ランク）</li>
+        <li>店舗の「行った」をどう確かめるか（QRチェックイン、レシート、決済連携）</li>
+        <li>営業時間・定休日・混雑とのずれをどう防ぐか</li>
+        <li>同じ人に同じカプセルを出さない、近場の重複を避ける仕組み</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<p class="note" style="padding-bottom:28px">試作品です。カプセルの中身・作者名・数値はすべてサンプルです。</p>
+</div>
+
+<script>
+{
+const AREAS=['どこでも（近所でOK）','浅草・蔵前','下北沢','吉祥寺','鎌倉','横浜・中華街','渋谷・代々木'];
+const SLOTS=[['am','朝',9*60],['day','昼',12*60],['eve','夕方',16*60],['night','夜',19*60]];
+const DURS=[['s','1〜2時間',[1,2]],['m','半日',[3,5]],['l','1日',[6,10]]];
+const PPL=[['1','1人',1],['2','2人',2],['4','3〜4人',4],['5','5人以上',6]];
+const MOODS=['旅気分','探検','日常を見直す','のんびり','食べ歩き','学び'];
+const COLS=['#2f5fd0','#1f9d6a','#ef6fa5','#e5382c','#7a4fd0','#f08a1c'];
+const RW={N:60,R:30,SR:10};
+const PRICE=200,SUB=980,SUBN=10;
+// [title, area, slots, [hmin,hmax], [nmin,nmax], moods, rarity, creator, budget, mission, steps:[min, what, note, partner]]
+const RAW=[
+['知らない駅で降りて、銭湯で締める','どこでも（近所でOK）',['day','eve'],[3,5],[1,4],['旅気分','探検'],'R','@ekinaka_saru','¥1,200',
+ '降りる駅は、路線図を見ずに指で決める',[[0,'いつもの路線で、普段降りない駅へ','降りたらまず駅前の地図看板を撮る'],[30,'商店街を端から端まで歩く','一番古そうな看板の店に入る'],[90,'喫茶店で休憩','ナポリタンかホットケーキ',1],[150,'住宅街の路地を地図なしで抜ける','郵便局と神社を1つずつ見つける'],[210,'銭湯でひとっ風呂','番台の人におすすめの帰り道を聞く',1]]],
+['朝7時の市場と、2回目の朝ごはん','どこでも（近所でOK）',['am'],[2,3],[1,2],['食べ歩き','日常を見直す'],'N','@asa_ichi','¥1,000',
+ '朝ごはんは「2回」食べる',[[0,'近くの朝市・青果市場をのぞく','旬のものを1つだけ買う'],[50,'パン屋で焼きたてを1つ','店の外のベンチで食べる',1],[80,'公園で買った果物を食べる','ラジオ体操の人たちを眺める']]],
+['自分の街のガイドブックを1ページ作る','どこでも（近所でOK）',['day','eve'],[2,3],[1,3],['日常を見直す','学び'],'SR','@machi_note','¥800',
+ '「観光客だったら」と思いながら歩く',[[0,'家から半径1km以内で「名所」を3つ決める','理由は何でもいい'],[40,'それぞれで写真を1枚','説明文を1行書く'],[100,'個人経営のカフェでページを仕上げる','手書きでもスマホでも',1],[140,'誰かに送る','おすすめされた側の反応を見る']]],
+['夜の工場地帯と港をゆっくり','横浜・中華街',['eve','night'],[3,4],[2,4],['旅気分','探検'],'SR','@yoru_port','¥2,500',
+ '写真は1人3枚まで',[[0,'中華街で小籠包をつまむ','立ち食いでいい',1],[40,'山下公園から海沿いを歩く','船の名前を1つ覚える'],[100,'大さん橋の屋上で夜景','風が強いので上着を'],[150,'港の見えるバーで1杯','ノンアルでも',1]]],
+['蔵前で「つくる人」に会う半日','浅草・蔵前',['day'],[3,5],[1,2],['学び','旅気分'],'R','@mono_kuramae','¥3,000〜',
+ '作っている人に1つ質問する',[[0,'革小物かノートの工房ショップへ','作業台が見える店を選ぶ',1],[60,'隅田川テラスを歩いて駒形橋まで','川面の色をメモ'],[100,'コーヒーロースターで豆を選ぶ','焙煎の話を聞く',1],[150,'ワークショップに飛び込み参加','空きがなければ見学だけ',1]]],
+['浅草、観光地の裏側だけ歩く','浅草・蔵前',['am','day'],[2,3],[1,4],['探検','食べ歩き'],'N','@ura_asakusa','¥1,500',
+ '雷門の前は通らない',[[0,'朝の仲見世の裏通り','シャッターの絵を探す'],[40,'老舗のあんみつか揚げまんじゅう','',1],[80,'奥浅草の路地で古道具屋','買わなくていい']]],
+['下北沢、古着1000円チャレンジ','下北沢',['day','eve'],[2,4],[2,4],['探検','のんびり'],'N','@furugi_1000','¥1,000＋飲食',
+ 'お互いに1000円以内で相手の1着を選ぶ',[[0,'駅で集合、予算1000円を握る','相手のサイズだけ聞く'],[20,'古着屋を3軒まわる','1軒目では買わない',1],[100,'カレー屋で選んだ服を見せ合う','',1],[150,'線路跡の遊歩道を歩いて帰る','買った服で写真を']]],
+['ライブハウスの前を通ってから決める夜','下北沢',['night'],[2,4],[1,3],['探検'],'R','@shimokita_yoru','¥3,000',
+ '当日券があればそのまま入る',[[0,'小さなライブハウスの当日出演表を見て回る','知らないバンドに決める',1],[90,'終演後、立ち飲みで感想会','',1]]],
+['吉祥寺、池のまわりで何もしない','吉祥寺',['am','day'],[2,4],[1,2],['のんびり'],'N','@nannimo_shinai','¥800',
+ 'スマホは1時間に1回だけ見ていい',[[0,'焼き鳥屋の行列を横目に公園へ','テイクアウトのコーヒー',1],[20,'池のまわりを1周','ボートは乗らない'],[60,'ベンチで本を読む','持っていなければ古本屋で1冊',1],[120,'雑木林の小道で鳥を3種類見つける','']]],
+['吉祥寺から一駅ぶん、川沿いを歩く','吉祥寺',['day','eve'],[3,4],[2,4],['探検','旅気分'],'R','@kawazoi','¥1,500',
+ '橋を渡るたびにじゃんけん、負けたら次の店を払う',[[0,'井の頭公園の水源から川沿いへ',''],[70,'途中の個人パン屋で休憩','',1],[130,'次の駅で銭湯かサウナ','',1]]],
+['鎌倉、寺より路地の日','鎌倉',['am','day'],[5,7],[1,3],['旅気分','のんびり','食べ歩き'],'SR','@kamakura_roji','¥3,500',
+ '有名な寺には入らない（外から見るだけ）',[[0,'江ノ電で知らない駅に途中下車','ホームから海が見えたら降りる'],[60,'海沿いの定食屋でしらす','',1],[120,'切通しを歩いて山側へ','歩きやすい靴で'],[210,'古民家カフェで休憩','',1],[270,'由比ヶ浜で夕日を待つ','']]],
+['鎌倉、朝の海と早起きの店','鎌倉',['am'],[2,4],[1,2],['のんびり','旅気分'],'N','@hayaoki_umi','¥1,800',
+ '朝7時までに海に着く',[[0,'材木座の海岸を端まで歩く','貝殻を1つだけ拾う'],[60,'朝営業のカフェでモーニング','',1],[110,'小町通りが混む前に帰る','']]],
+['渋谷の「高いところ」だけめぐる','渋谷・代々木',['eve','night'],[2,3],[1,4],['旅気分','探検'],'R','@takai_tokoro','¥2,000',
+ '地上には降りずに移動できる道を探す',[[0,'歩道橋から交差点を見下ろす','人の流れを1分眺める'],[30,'ビルの屋上庭園へ','無料のところでOK'],[80,'高層階のカフェで夜景','',1]]],
+['代々木の森で、朝の音を集める','渋谷・代々木',['am'],[1,2],[1,2],['のんびり','日常を見直す'],'N','@oto_atsume','¥600',
+ '聞こえた音を5つメモする',[[0,'参道の砂利の音から始める',''],[40,'森の中のベンチで目を閉じる','5分'],[80,'近くのコーヒースタンド','',1]]],
+['ボードゲームカフェで「初めてのゲーム」縛り','どこでも（近所でOK）',['day','eve','night'],[2,4],[3,6],['のんびり','学び'],'N','@bodoge_shibari','¥1,500',
+ '全員が初めて遊ぶゲームしか選べない',[[0,'近くのボードゲームカフェへ','店員さんに「初心者4人で30分」と伝える',1],[30,'ゲームを2つ遊ぶ','負けた人が次を選ぶ'],[150,'近くの中華で打ち上げ','',1]]],
+['5人以上なら、公園でピクニック大会','どこでも（近所でOK）',['day'],[3,5],[5,10],['のんびり','食べ歩き'],'R','@picnic_daikai','¥1,200',
+ '1人1品、ちがう国の食べ物を持ってくる',[[0,'各自、近所の店で食べ物を1品','国がかぶったらやり直し',1],[40,'大きい公園で集合','レジャーシートは2枚'],[60,'食べ物の国当てクイズ',''],[150,'フリスビーかバドミントン','']]],
+['夜の図書館と、閉店前の本屋','どこでも（近所でOK）',['eve','night'],[1,2],[1,1],['学び','日常を見直す'],'N','@yoru_no_hon','¥1,500',
+ '背表紙だけで1冊選ぶ',[[0,'地域の図書館で、普段行かない棚へ','分類番号を1つ決めて'],[50,'閉店前の本屋で文庫を1冊','',1],[80,'帰り道の喫茶店で最初の10ページ','',1]]],
+['路線バスの終点まで乗ってみる','どこでも（近所でOK）',['day'],[4,6],[1,2],['旅気分','探検'],'SR','@bus_shuten','¥1,000',
+ '行き先は来たバスの番号の一番大きいもの',[[0,'家の近くのバス停で最初に来たバスに乗る',''],[60,'終点で降りて周りを歩く','神社か公園を目指す'],[120,'終点近くの食堂でお昼','',1],[180,'別の路線で帰る','乗り換えてもいい']]]
+];
+const P=RAW.map((r,i)=>({id:'s'+i,t:r[0],a:r[1],s:r[2],d:r[3],n:r[4],m:r[5],r:r[6],c:r[7],b:r[8],mi:r[9],st:r[10].map(x=>({o:x[0],w:x[1],nt:x[2]||'',p:!!x[3]}))}));
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mine=ld('yg-mine',[]);
+let box=ld('yg-box',[]);
+let subLeft=ld('yg-sub',7);
+let cut=30,fee=5;
+
+const chips=(el,items,type,name,checked)=>{el.innerHTML=items.map(([v,l])=>`<label class="chip"><input type="${type}" name="${name}" value="${esc(v)}"${checked.includes(v)?' checked':''}><span>${esc(l)}</span></label>`).join('')};
+const vals=name=>[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value);
+const opts=(el,items,sel)=>{el.innerHTML=items.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('')};
+
+opts($('#area'),AREAS.map(a=>[a,a]),'浅草・蔵前');
+chips($('#slot'),SLOTS,'radio','slot',['day']);
+chips($('#dur'),DURS,'radio','dur',['m']);
+chips($('#ppl'),PPL,'radio','ppl',['2']);
+chips($('#mood'),MOODS.map(m=>[m,m]),'checkbox','mood',['旅気分']);
+chips($('#paym'),[['one','1回 ¥200'],['sub','サブスク（残り回数）']],'radio','paym',['sub']);
+
+const all=()=>P.concat(mine);
+const col=p=>COLS[[...p.id].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
+const fmt=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const slotStart=k=>(SLOTS.find(s=>s[0]===k)||SLOTS[1])[2];
+
+/* machine */
+const mach=()=>{
+  let s=7,cap='';const R=()=>(s=s*16807%2147483647)/2147483647;
+  for(let i=0;i<26;i++){const a=R()*Math.PI,rr=20+R()*78,x=150+Math.cos(a)*rr*(R()>.5?1:-1),y=140+Math.sin(a)*rr*.8+10,c=COLS[i%COLS.length],z=13+R()*5,rot=Math.round(R()*180);
+    cap+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><circle r="${z.toFixed(1)}" fill="#fff" stroke="#1d1a14" stroke-width="2"/><path d="M${-z} 0a${z} ${z} 0 0 1 ${2*z} 0z" fill="${c}" stroke="#1d1a14" stroke-width="2"/></g>`}
+  $('#machine').innerHTML=`<defs><radialGradient id="gl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#bfe3ff" stop-opacity=".35"/></radialGradient><clipPath id="dc"><circle cx="150" cy="140" r="110"/></clipPath></defs>
+  <g id="mbody">
+  <ellipse cx="150" cy="420" rx="120" ry="8" fill="#000" opacity=".15"/>
+  <rect x="98" y="12" width="104" height="24" rx="8" fill="#e5382c" stroke="#1d1a14" stroke-width="3"/>
+  <circle cx="150" cy="140" r="110" fill="#e9f6ff" stroke="#1d1a14" stroke-width="3"/>
+  <g clip-path="url(#dc)">${cap}</g>
+  <circle cx="150" cy="140" r="110" fill="url(#gl)" stroke="#1d1a14" stroke-width="3"/>
+  <path d="M85 80a80 80 0 0 1 50-35" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+  <rect x="34" y="232" width="232" height="178" rx="20" fill="#e5382c" stroke="#1d1a14" stroke-width="3"/>
+  <rect x="34" y="232" width="232" height="20" rx="10" fill="#b8261d" opacity=".55"/>
+  <rect x="62" y="258" width="176" height="38" rx="8" fill="#fff" stroke="#1d1a14" stroke-width="3"/>
+  <text x="150" y="284" text-anchor="middle" font-family="Dela Gothic One,sans-serif" font-size="19" fill="#1d1a14">1回 ¥200</text>
+  <g id="hdl"><circle cx="110" cy="342" r="30" fill="#e9e9ef" stroke="#1d1a14" stroke-width="3"/><rect x="84" y="335" width="52" height="14" rx="7" fill="#fff" stroke="#1d1a14" stroke-width="3"/><circle cx="110" cy="342" r="5" fill="#1d1a14"/></g>
+  <rect x="166" y="318" width="76" height="56" rx="12" fill="#3a1714" stroke="#1d1a14" stroke-width="3"/>
+  <g id="outc" opacity="0"><circle cx="204" cy="352" r="17" fill="#fff" stroke="#1d1a14" stroke-width="2.5"/><path id="outh" d="M187 352a17 17 0 0 1 34 0z" fill="#2f5fd0" stroke="#1d1a14" stroke-width="2.5"/></g>
+  <rect x="166" y="318" width="76" height="14" rx="6" fill="#000" opacity=".35"/>
+  <rect x="58" y="396" width="34" height="18" rx="4" fill="#1d1a14"/><rect x="208" y="396" width="34" height="18" rx="4" fill="#1d1a14"/>
+  </g>`;
+};
+mach();
+
+const bal=()=>{const pm=vals('paym')[0];$('#bal').textContent=pm==='sub'?`サブスク ${yen(SUB)}/月　今月の残り ${subLeft} / ${SUBN} 回`:`1回 ${yen(PRICE)}`;
+  $('#pnote').textContent=pm==='sub'&&subLeft<=0?'今月の回数を使い切りました。1回払いに切り替えると引けます。':''; $('#pull').disabled=pm==='sub'&&subLeft<=0};
+$('#paym').addEventListener('change',bal);
+
+/* pick */
+const pick=c=>{
+  const [dmin,dmax]=DURS.find(d=>d[0]===c.dur)[2];const n=PPL.find(x=>x[0]===c.ppl)[2];
+  const fit=(p,lv)=>(p.a===c.area||p.a===AREAS[0])&&(lv>2||p.s.includes(c.slot))&&(lv>1||(n>=p.n[0]&&n<=p.n[1]))&&(lv>0||(p.d[0]<=dmax&&p.d[1]>=dmin));
+  let lv=0,cand=[];while(lv<4&&!(cand=all().filter(p=>fit(p,lv))).length)lv++;
+  const nf=cand.filter(p=>p.id!==last);if(nf.length)cand=nf;
+  const w=cand.map(p=>RW[p.r]*(1+(p.a===c.area?2:0)+p.m.filter(m=>c.mood.includes(m)).length));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(r-=w[i])>0)i++;
+  return {p:cand[i],lv};
+};
+let last='';
+
+const payout=pm=>pm==='sub'?SUB/SUBN*cut/100:PRICE*cut/100;
+const card=(p,slot,pm,lv,save)=>{
+  const st=slotStart(slot),c=col(p),ps=p.st.filter(x=>x.p).length;
+  const relax=lv?`<div class="meta" style="color:var(--redd)">条件にぴったりのカプセルがなかったので、${['','所要時間','人数','時間帯'][Math.min(lv,3)]}をゆるめて引きました。</div>`:'';
+  return `<article class="card"><div class="top" style="background:${c}"><span class="rar">${esc(p.r)}</span><h3>${esc(p.t)}</h3></div>${relax}
+  <div class="meta"><span>エリア <b>${esc(p.a)}</b></span><span>所要 <b>${esc(p.d[0])}〜${esc(p.d[1])}時間</b></span><span>人数 <b>${esc(p.n[0])}〜${esc(p.n[1])}人</b></span><span>予算 <b>${esc(p.b)}</b></span><span>${p.m.map(esc).join(' ・ ')}</span></div>
+  <div class="body"><ol class="steps">${p.st.map(x=>`<li><time>${fmt(st+(+x.o||0))}</time><div><span class="w">${esc(x.w)}</span>${x.p?'<span class="tag">提携店</span>':''}</div>${x.nt?`<div class="n">${esc(x.nt)}</div>`:''}</li>`).join('')}</ol>
+  <div class="side"><div class="mis"><span class="dg">ミッション</span>${esc(p.mi)}</div>
+  <div class="who"><div class="ava" style="background:${c}">${esc(p.c.replace('@','').slice(0,1).toUpperCase())}</div><div><b>${esc(p.c)}</b><br><span style="font-size:13px;color:var(--mute)">このカプセルの作者</span></div></div>
+  <div class="flow"><div><span>この1回で作者へ</span><b>${yen(payout(pm))}</b></div><div><span>提携店で使うと</span><b>売上の${fee}%を送客料</b></div><div><span>うち作者へ</span><b>${Math.round(fee*.4*10)/10}%</b></div><div><span>このプランの提携店</span><b>${ps}か所</b></div></div></div></div>
+  ${save?`<div class="acts"><button class="btn dark" type="button" id="keep">コレクションに入れる</button><button class="btn" type="button" id="again">もう1回</button></div>`:''}</article>`;
+};
+
+const cond=()=>({area:$('#area').value,slot:vals('slot')[0],dur:vals('dur')[0],ppl:vals('ppl')[0],mood:vals('mood')});
+let cur=null;
+const show=(r,c,pm,first)=>{
+  cur={id:r.p.id,slot:c.slot,pm};last=r.p.id;
+  $('#res').innerHTML=(first?'<p class="note" style="margin:0 0 8px">前回引いたカプセル（サンプル）</p>':'')+card(r.p,c.slot,pm,r.lv,true);
+  $('#keep').onclick=()=>{if(!box.some(b=>b.id===cur.id)){box.unshift({id:cur.id,slot:cur.slot,pm:cur.pm,done:false});sv('yg-box',box)}$('#keep').textContent='入れました';$('#keep').disabled=true;renderBox()};
+  $('#again').onclick=()=>{$('#cond').requestSubmit();window.scrollTo({top:0,behavior:'smooth'})};
+  if(box.some(b=>b.id===cur.id)){$('#keep').textContent='コレクションにあります';$('#keep').disabled=true}
+};
+$('#cond').addEventListener('submit',e=>{
+  e.preventDefault();const c=cond(),pm=vals('paym')[0];
+  if(pm==='sub'){if(subLeft<=0)return;subLeft--;sv('yg-sub',subLeft)}
+  bal();$('#pull').disabled=true;
+  const r=pick(c),h=$('#hdl'),m=$('#mbody'),o=$('#outc');
+  $('#outh').setAttribute('fill',col(r.p));o.setAttribute('opacity','0');o.classList.remove('dropping');
+  h.classList.remove('turning');m.classList.remove('shaking');void h.getBoundingClientRect();
+  h.classList.add('turning');m.classList.add('shaking');
+  const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(()=>{o.setAttribute('opacity','1');o.classList.add('dropping')},quick?0:800);
+  setTimeout(()=>{show(r,c,pm,false);bal();$('#res').scrollIntoView({behavior:quick?'auto':'smooth',block:'start'})},quick?50:1400);
+});
+
+/* make */
+opts($('#ma'),AREAS.map(a=>[a,a]),AREAS[0]);
+chips($('#ms'),SLOTS,'checkbox','ms',['day','eve']);
+opts($('#md'),[['1-2','1〜2時間'],['2-3','2〜3時間'],['3-5','半日（3〜5時間）'],['6-9','1日']],'2-3');
+chips($('#mp'),[['1-1','1人'],['1-2','1〜2人'],['2-4','2〜4人'],['5-10','5人以上']],'radio','mp',['1-2']);
+chips($('#mm'),MOODS.map(m=>[m,m]),'checkbox','mm',['日常を見直す','のんびり']);
+let steps=[{o:0,w:'駅から屋根のある商店街へ',p:false},{o:40,w:'アーケードの喫茶店で雨音を聞く',p:true},{o:90,w:'屋根つきの市場で夕飯の買い物',p:false}];
+const rSteps=()=>{$('#mst').innerHTML=steps.map((s,i)=>`<div class="srow"><input type="number" min="0" step="5" aria-label="開始から何分後" data-i="${i}" data-k="o" value="${esc(s.o)}"><input type="text" aria-label="やること" data-i="${i}" data-k="w" value="${esc(s.w)}"><label><input type="checkbox" data-i="${i}" data-k="p"${s.p?' checked':''}>提携店</label><button type="button" class="x" data-del="${i}" aria-label="この工程を削除">×</button></div>`).join('')};
+const draft=()=>{const [a,b]=$('#md').value.split('-').map(Number),[n1,n2]=(vals('mp')[0]||'1-2').split('-').map(Number);
+  return {id:'u'+Date.now(),t:$('#mt').value.trim()||'無題のカプセル',a:$('#ma').value,s:vals('ms').length?vals('ms'):['day'],d:[a,b],n:[n1,n2],m:vals('mm'),r:'N',c:'@あなた',b:$('#mb').value.trim()||'—',mi:$('#mi').value.trim()||'—',st:steps.filter(s=>s.w.trim()).map(s=>({o:+s.o||0,w:s.w.trim(),nt:'',p:s.p})).sort((x,y)=>x.o-y.o)}};
+const prev=()=>{const d=draft();$('#prev').innerHTML=card(d,d.s[0],vals('paym')[0]||'sub',0,false)};
+$('#mst').addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i===undefined)return;steps[i][t.dataset.k]=t.type==='checkbox'?t.checked:t.value;prev()});
+$('#mst').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){steps.splice(+d,1);rSteps();prev()}});
+$('#addst').onclick=()=>{const lo=steps.length?Math.max(...steps.map(s=>+s.o||0))+30:0;steps.push({o:lo,w:'',p:false});rSteps();prev();$('#mst').lastElementChild.querySelector('input[type=text]').focus()};
+$('#mk').addEventListener('input',prev);$('#mk').addEventListener('change',prev);
+$('#mk').addEventListener('submit',e=>{e.preventDefault();const d=draft();if(!d.st.length){$('#mknote').textContent='工程を1つ以上入れてください。';return}
+  mine.push(d);sv('yg-mine',mine);$('#mknote').textContent=`「${d.t}」をガチャに入れました。いまガチャには${all().length}個のカプセルがあります。`;renderBox()});
+rSteps();
+
+/* box */
+const renderBox=()=>{
+  const items=box.map(b=>({...b,p:all().find(p=>p.id===b.id)})).filter(b=>b.p);
+  const done=items.filter(b=>b.done),toC=done.reduce((a,b)=>a+payout(b.pm)+2400*fee*.4/100,0);
+  $('#bstats').innerHTML=[[items.length,'引いて取っておいた'],[done.length,'実際に行った'],[yen(toC),'作者に流れた額（推計）'],[mine.length,'あなたが作ったカプセル']].map(([v,l])=>`<div class="stat"><span class="dg">${esc(v)}</span><span>${esc(l)}</span></div>`).join('');
+  $('#boxl').innerHTML=items.length?items.map((b,i)=>`<div class="mini"><div class="hd" style="background:${col(b.p)}"><b>${esc(b.p.t)}</b></div><div class="bd">${esc(b.p.a)} ・ ${esc(b.p.d[0])}〜${esc(b.p.d[1])}時間<br>作者 ${esc(b.p.c)}</div><div class="ft"><button class="btn${b.done?' done':''}" type="button" data-done="${i}">${b.done?'行った！':'行った'}</button><button class="btn" type="button" data-rm="${i}">外す</button></div></div>`).join(''):'<div class="empty panel">まだ空っぽです。ガチャを引いて「コレクションに入れる」を押すとここに並びます。</div>';
+};
+$('#boxl').addEventListener('click',e=>{const d=e.target.dataset;
+  if(d.done!==undefined){box[+d.done].done=!box[+d.done].done}else if(d.rm!==undefined){box.splice(+d.rm,1)}else return;sv('yg-box',box);renderBox()});
+if(!box.length){box=[{id:'s10',slot:'am',pm:'sub',done:true},{id:'s3',slot:'eve',pm:'one',done:false},{id:'s6',slot:'day',pm:'sub',done:false}]}
+
+/* model */
+chips($('#mmode'),[['one','1回 ¥200'],['sub','サブスク ¥980/10回']],'radio','mmode',['one']);
+const seg=(el,lg,parts)=>{el.innerHTML=parts.map(([l,v,c,t])=>`<div style="width:${v}%;background:${c}" title="${esc(l)}">${v>=12?esc(t):''}</div>`).join('');lg.innerHTML=parts.map(([l,v,c,t])=>`<span><i style="background:${c}"></i>${esc(l)} ${esc(t)}</span>`).join('')};
+const model=()=>{
+  cut=+$('#cut').value;fee=+$('#fee').value;$('#cutv').textContent=` ${cut}%`;$('#feev').textContent=` ${fee}%`;
+  const mm=vals('mmode')[0],unit=mm==='sub'?SUB/SUBN:PRICE,pay=6;
+  seg($('#bar1'),$('#lg1'),[['作者',cut,'#2f5fd0',yen(unit*cut/100)],['決済手数料',pay,'#8b8678',yen(unit*pay/100)],['運営',100-cut-pay,'#e5382c',yen(unit*(100-cut-pay)/100)]]);
+  const sp=+$('#cs').value;
+  seg($('#bar2'),$('#lg2'),[['お店の売上',100-fee,'#1f9d6a',yen(sp*(100-fee)/100)],['作者',fee*.4,'#2f5fd0',yen(sp*fee*.4/100)],['運営',fee*.6,'#e5382c',yen(sp*fee*.6/100)]]);
+  const n=+$('#cp').value,g=+$('#cg').value/100;$('#cpv').textContent=`${n.toLocaleString()}回`;$('#cgv').textContent=`${Math.round(g*100)}%`;$('#csv').textContent=yen(sp);
+  const a=n*unit*cut/100,b=n*g*sp*fee*.4/100,shop=n*g*sp;
+  $('#cout').textContent=yen(a+b);
+  $('#cflow').innerHTML=`<div><span>引かれた分（${n.toLocaleString()}回 × ${yen(unit*cut/100)}）</span><b>${yen(a)}</b></div><div><span>送客分（${Math.round(n*g).toLocaleString()}人 × ${yen(sp)} × ${Math.round(fee*.4*10)/10}%）</span><b>${yen(b)}</b></div><div><span>提携店に生まれた売上</span><b>${yen(shop)}</b></div>`;
+  bal();prev();if(cur)show({p:all().find(p=>p.id===cur.id),lv:0},{slot:cur.slot},cur.pm,false);
+};
+['#cut','#fee','#cp','#cg','#cs'].forEach(s=>$(s).addEventListener('input',model));$('#mmode').addEventListener('change',model);
+
+/* routing */
+const route=()=>{const h=(location.hash||'#gacha').slice(1),v=['gacha','make','box','model'].includes(h)?h:'gacha';
+  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='box')renderBox()};
+addEventListener('hashchange',route);
+
+const c0=cond();show({p:P[4],lv:0},c0,'sub',true);
+model();renderBox();route();
+}
+</script>
+</body>
+</html>
